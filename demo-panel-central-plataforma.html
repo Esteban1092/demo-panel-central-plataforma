@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Panel Central — Plataforma Hotelera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06121f; --bg2:#0a1c30; --panel:rgba(16,42,68,.62); --panel2:rgba(21,54,86,.55);
+  --line:rgba(94,200,235,.18); --line2:rgba(94,200,235,.32);
+  --txt:#eaf6fc; --mut:#9db9cc; --dim:#6f8ea3;
+  --cyan:#22d3ee; --cyan2:#0ea5c6; --blue:#2f7fd0;
+  --green:#34d399; --amber:#fbbf24; --red:#fb7185; --violet:#a78bfa;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(34,211,238,.16),transparent 60%),
+  radial-gradient(700px 500px at -10% 30%,rgba(47,127,208,.14),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  color:var(--txt);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:44px}
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(16px);background:rgba(6,18,31,.82);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#04222e;
+  background:linear-gradient(135deg,var(--cyan),#67e8f9);box-shadow:0 6px 22px rgba(34,211,238,.35)}
+.logo svg{width:23px;height:23px}
+.brand h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.brand p{margin:1px 0 0;font-size:12.5px;color:var(--mut);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;
+  padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--cyan);background:rgba(34,211,238,.08)}
+.badge.admin{color:#c4b5fd;border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.1)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.period{font-size:13px;color:var(--mut);font-weight:700;display:flex;align-items:center;gap:7px}
+.period b{color:var(--txt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:10px 16px;
+  font-weight:800;font-size:14px;border:1px solid var(--line2);background:rgba(34,211,238,.08);color:var(--txt);
+  transition:background .15s,transform .1s}
+.btn:hover{background:rgba(34,211,238,.16)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--cyan2));color:#03222d;border-color:transparent;
+  box-shadow:0 8px 24px rgba(34,211,238,.28)}
+.btn.primary:hover{filter:brightness(1.07);background:linear-gradient(135deg,var(--cyan),var(--cyan2))}
+.btn.ghost{background:transparent}
+.btn.danger{color:#fda4af;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.07)}
+.btn.danger:hover{background:rgba(251,113,133,.15)}
+.btn.sm{min-height:40px;padding:7px 13px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 70px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.nav a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px;border-radius:999px;
+  border:1px solid var(--line);color:var(--mut);text-decoration:none;font-weight:700;font-size:13.5px;background:rgba(16,42,68,.4)}
+.nav a:hover{color:var(--txt);border-color:var(--line2)}
+section{margin-top:34px;scroll-margin-top:92px}
+.sec-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.sec-head h2 .ic{color:var(--cyan);width:21px;height:21px}
+.sec-head p{margin:3px 0 0;color:var(--mut);font-size:13.5px;font-weight:600}
+.sec-head .spacer{margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;
+  backdrop-filter:blur(14px);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.kpi .lab{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);
+  display:flex;align-items:center;gap:6px}
+.kpi .lab .ic{width:15px;height:15px;color:var(--cyan)}
+.kpi .val{font-size:26px;font-weight:800;margin:7px 0 2px;letter-spacing:-.02em}
+.kpi .sub{font-size:12.5px;color:var(--mut);font-weight:600;line-height:1.4}
+.kpi .sub b{color:var(--cyan)}
+.flash{animation:flash .7s ease}
+@keyframes flash{0%{box-shadow:0 0 0 2px rgba(34,211,238,.8)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* ---------- hotel cards ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:0 14px;color:var(--mut)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--txt);min-height:46px;font-weight:600}
+.search input::placeholder{color:var(--dim)}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.chip{min-height:40px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(16,42,68,.4);
+  color:var(--mut);font-weight:800;font-size:13px}
+.chip.on{background:rgba(34,211,238,.16);color:var(--cyan);border-color:var(--line2)}
+.hotels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hotel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(14px);min-width:0;overflow:hidden}
+.hotel.suspendido{opacity:.78}
+.hotel-top{display:flex;gap:13px;align-items:flex-start}
+.avatar{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:16px;
+  color:#04222e;background:linear-gradient(135deg,#7dd3fc,var(--cyan))}
+.avatar.alt{background:linear-gradient(135deg,#93c5fd,#38bdf8)}
+.avatar.alt2{background:linear-gradient(135deg,#a5b4fc,#818cf8)}
+.avatar.alt3{background:linear-gradient(135deg,#5eead4,#2dd4bf)}
+.hotel h3{margin:0;font-size:17px;font-weight:800;line-height:1.25}
+.hotel .meta{color:var(--mut);font-size:13px;font-weight:600;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut)}
+.tag.pilot{color:#04222e;background:var(--cyan);border-color:transparent}
+.tag.example{color:var(--amber);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.08)}
+.tag.new{color:var(--green);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.08)}
+.status{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;
+  padding:6px 11px;border-radius:999px}
+.status i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.status.activo{color:var(--green);background:rgba(52,211,153,.12)}
+.status.activo i{box-shadow:0 0 0 3px rgba(52,211,153,.2)}
+.status.suspendido{color:var(--red);background:rgba(251,113,133,.12)}
+.status.pendiente{color:var(--amber);background:rgba(251,191,36,.12)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+.stat .l{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.stat .v{font-size:16.5px;font-weight:800;margin-top:3px}
+.stat .v small{font-size:12px;color:var(--mut);font-weight:700}
+.breakdown{margin-top:13px;background:rgba(6,18,31,.45);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.bd-row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:600;color:var(--mut);padding:3px 0}
+.bd-row b{color:var(--txt)}
+.bd-row.total{border-top:1px dashed var(--line2);margin-top:6px;padding-top:8px;color:var(--txt);font-weight:800}
+.inc-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.inc-row .ok{color:var(--green);display:inline-flex;gap:6px;align-items:center}
+.inc-row .pend{color:var(--amber);display:inline-flex;gap:6px;align-items:center}
+.inc-row .folio{color:var(--dim);font-size:12.5px}
+.hotel-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.hotel-actions .btn{flex:1 1 auto}
+.empty{grid-column:1/-1;text-align:center;padding:38px 20px;color:var(--mut);font-weight:600;
+  border:1px dashed var(--line2);border-radius:var(--r);background:rgba(16,42,68,.3)}
+
+/* ---------- panels / table / chart ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(14px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+  padding:8px 10px;border-bottom:1px solid var(--line2);font-weight:800}
+td{padding:12px 10px;border-bottom:1px solid var(--line);font-weight:600;vertical-align:middle}
+td.r,th.r{text-align:right}
+tr.dim td{opacity:.55}
+tr.tot td{border-top:2px solid var(--line2);border-bottom:0;font-weight:800;background:rgba(34,211,238,.06)}
+td .hname{font-weight:800;display:block}
+td .hsub{font-size:12px;color:var(--mut);font-weight:600}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+.pill.activo{color:var(--green);background:rgba(52,211,153,.12)}
+.pill.suspendido{color:var(--red);background:rgba(251,113,133,.12)}
+.pill.pendiente{color:var(--amber);background:rgba(251,191,36,.12)}
+.bar-row{margin-bottom:16px}
+.bar-row:last-child{margin-bottom:2px}
+.bar-lab{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700;margin-bottom:6px}
+.bar-lab span{color:var(--mut);font-weight:600}
+.bar{height:14px;border-radius:8px;background:rgba(6,18,31,.6);border:1px solid var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .seg-efectivo{background:linear-gradient(90deg,var(--cyan2),var(--cyan))}
+.bar .seg-tarjeta{background:var(--blue)}
+.bar .seg-cargo{background:var(--violet)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);font-weight:700;margin-top:14px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+
+/* ---------- reportes / actividad ---------- */
+.report-form{display:grid;grid-template-columns:1fr 1fr auto;gap:11px;align-items:end}
+.field label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
+.field input,.field select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line2);
+  background:rgba(6,18,31,.55);color:var(--txt);padding:10px 13px;font-weight:600;outline:none}
+.field input:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.preview{margin-top:16px;overflow:hidden;border:1px solid var(--line);border-radius:13px}
+.preview table{font-size:13.5px}
+.note{font-size:12.5px;color:var(--dim);font-weight:600;margin-top:11px;line-height:1.5}
+.act{display:flex;flex-direction:column}
+.act-item{display:flex;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.act-item:last-child{border-bottom:0}
+.act-ic{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid var(--line)}
+.act-item p{margin:0;font-size:14px;font-weight:600;line-height:1.45}
+.act-item p b{font-weight:800}
+.act-item time{font-size:12px;color:var(--dim);font-weight:700}
+
+/* ---------- modal / drawer / toast ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(3,10,18,.72);backdrop-filter:blur(6px);
+  display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.open{display:flex}
+.sheet{background:linear-gradient(180deg,#0d2742,#081a2d);border:1px solid var(--line2);width:100%;max-width:560px;
+  max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:22px;
+  padding-bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet.wide{max-width:640px}
+.sheet h3{margin:0 0 4px;font-size:19px;font-weight:800;display:flex;align-items:center;gap:10px}
+.sheet h3 .ic{color:var(--cyan)}
+.sheet .sub{color:var(--mut);font-size:13.5px;font-weight:600;margin:0 0 18px;line-height:1.5}
+.sheet .x{margin-left:auto;width:40px;height:40px;min-height:40px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(16,42,68,.5);color:var(--mut);display:grid;place-items:center;flex:none}
+.form-grid{display:grid;gap:14px}
+.sheet-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.sheet-actions .btn{flex:1}
+.err{display:none;color:#fda4af;font-size:13px;font-weight:700;background:rgba(251,113,133,.1);
+  border:1px solid rgba(251,113,133,.35);border-radius:11px;padding:10px 13px}
+.err.show{display:block}
+.paybox{background:rgba(6,18,31,.5);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+.mixbar{height:16px;border-radius:9px;overflow:hidden;display:flex;border:1px solid var(--line);margin:10px 0 8px}
+.mixbar i{display:block;height:100%}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.detail-cell{background:rgba(6,18,31,.45);border:1px solid var(--line);border-radius:13px;padding:12px 14px}
+.detail-cell .l{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.detail-cell .v{font-size:17px;font-weight:800;margin-top:3px}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:80;background:#0d2c47;border:1px solid var(--line2);color:var(--txt);font-weight:700;font-size:14px;
+  padding:13px 18px;border-radius:14px;box-shadow:0 16px 44px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;max-width:min(92vw,520px);text-align:center;display:flex;gap:9px;align-items:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast .ic{color:var(--green)}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 34px;color:var(--dim);font-size:12.5px;font-weight:600;line-height:1.6}
+
+@media(min-width:720px){
+  .overlay{align-items:center;padding:22px}
+  .sheet{border-radius:22px}
+}
+@media(max-width:1020px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .wrap{padding:16px 14px 56px}.topbar-in{padding:11px 14px}
+  section{scroll-margin-top:196px}
+  .hotels{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi{padding:14px 13px 12px}.kpi .lab{font-size:10.5px;letter-spacing:.04em;overflow-wrap:anywhere}
+  .hotel{padding:16px 15px}.hotel-top{flex-wrap:wrap}.status{margin-left:0}
+  .bd-row{flex-wrap:wrap}.hotel-actions .btn{flex:1 1 100%}
+  .kpi .val{font-size:21px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-form{grid-template-columns:minmax(0,1fr)}
+  .report-form .btn{width:100%}
+  .brand h1{font-size:15.5px}
+  .period{display:none}
+  /* table -> stacked rows, no sideways scroll */
+  table.resp thead{display:none}
+  table.resp tr{display:block;padding:10px 2px;border-bottom:1px solid var(--line)}
+  table.resp td{display:flex;justify-content:space-between;align-items:center;gap:14px;border:0;padding:5px 4px;text-align:right;min-width:0;overflow-wrap:anywhere}
+  table.resp td::before{content:attr(data-l);font-size:11px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--dim);text-align:left}
+  table.resp td:first-child::before{content:""}
+  table.resp td:first-child{justify-content:flex-start;text-align:left}
+  table.resp tr.tot{background:rgba(34,211,238,.06);border-radius:12px;padding:10px 8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2M12 7h.01M12 11h.01M12 15h.01"/></svg></div>
+      <div>
+        <h1>Panel Central</h1>
+        <p>Plataforma hotelera de transporte</p>
+      </div>
+    </div>
+    <span class="badge admin">SUPERADMIN</span>
+    <span class="badge">ENTORNO DE DEMOSTRACIÓN</span>
+    <div class="top-actions">
+      <span class="period"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Periodo <b>Diciembre 2026</b></span>
+      <button class="btn primary" id="btnNewTop" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuevo hotel</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="nav" aria-label="Secciones del panel">
+    <a href="#resumen"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Resumen de red</a>
+    <a href="#hoteles"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20"/></svg>Hoteles</a>
+    <a href="#servicios"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Servicios y pagos</a>
+    <a href="#reportes"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Reportes</a>
+    <a href="#actividad"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Actividad</a>
+  </nav>
+
+  <!-- RESUMEN -->
+  <section id="resumen" style="margin-top:4px">
+    <div class="sec-head">
+      <div>
+        <h2><svg class="ic" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Resumen de red</h2>
+        <p>Totales del mes calculados solo con hoteles activos. Se recalculan al crear, activar o suspender un hotel.</p>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <!-- HOTELES -->
+  <section id="hoteles">
+    <div class="sec-head">
+      <div>
+        <h2><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/></svg>Hoteles</h2>
+        <p>Cada hotel administra sus tarifas, políticas, coordinadores y choferes. La plataforma pone el sistema y los servidores.</p>
+      </div>
+      <div class="spacer">
+        <button class="btn primary" id="btnNew" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Crear hotel</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="Buscar por hotel, ciudad o contacto" aria-label="Buscar hoteles"></label>
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por estado">
+        <button class="chip on" type="button" data-f="todos">Todos</button>
+        <button class="chip" type="button" data-f="activo">Activos</button>
+        <button class="chip" type="button" data-f="suspendido">Suspendidos</button>
+        <button class="chip" type="button" data-f="pendiente">Pendientes</button>
+      </div>
+    </div>
+    <div class="hotels" id="hotelGrid"></div>
+  </section>
+
+  <!-- SERVICIOS Y PAGOS -->
+  <section id="servicios">
+    <div class="sec-head">
+      <div>
+        <h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Servicios y formas de pago</h2>
+        <p>Servicios, monto bruto y cómo pagó el pasajero en cada hotel este mes. El total de red suma solo hoteles activos.</p>
+      </div>
+      <div class="spacer">
+        <button class="btn" id="btnCsvServ" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Descargar CSV</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel" style="padding:8px 14px">
+        <table class="resp" id="servTable" aria-label="Servicios y formas de pago por hotel"></table>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 4px;font-size:15.5px;font-weight:800">Monto bruto por hotel</h3>
+        <p style="margin:0 0 16px;color:var(--mut);font-size:13px;font-weight:600">Por forma de pago · hoteles activos, diciembre 2026</p>
+        <div id="chart"></div>
+        <div class="legend">
+          <span><i style="background:var(--cyan)"></i>Efectivo</span>
+          <span><i style="background:var(--blue)"></i>Tarjeta</span>
+          <span><i style="background:var(--violet)"></i>Cargo al hotel / habitación</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTES -->
+  <section id="reportes">
+    <div class="sec-head">
+      <div>
+        <h2><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Reportes</h2>
+        <p>Genera el reporte, revisa la vista previa y descárgalo en CSV.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="report-form">
+        <div class="field">
+          <label for="repType">Tipo de reporte</label>
+          <select id="repType">
+            <option value="servicios">Servicios y formas de pago por hotel</option>
+            <option value="incorporaciones">Incorporaciones ($9,000 por hotel)</option>
+            <option value="hoteles">Hoteles de la red y estado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="repPeriod">Periodo</label>
+          <select id="repPeriod">
+            <option value="2026-12">Diciembre 2026</option>
+            <option value="2026-11">Noviembre 2026</option>
+            <option value="2026-10">Octubre 2026</option>
+          </select>
+        </div>
+        <button class="btn primary" id="btnCsvRep" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Descargar CSV</button>
+      </div>
+      <div class="preview"><table class="resp" id="repTable" aria-label="Vista previa del reporte"></table></div>
+      <p class="note" id="repNote"></p>
+    </div>
+  </section>
+
+  <!-- ACTIVIDAD -->
+  <section id="actividad">
+    <div class="sec-head">
+      <div>
+        <h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Actividad reciente</h2>
+        <p>Registro de acciones del panel central.</p>
+      </div>
+    </div>
+    <div class="panel" style="padding:6px 18px"><div class="act" id="actList"></div></div>
+  </section>
+</main>
+
+<footer>
+  Plataforma hotelera de transporte · Panel central (superadmin). Incorporación única de $9,000 MXN por hotel. El pasajero puede pagar en efectivo, con tarjeta o con cargo al hotel / habitación.
+</footer>
+
+<!-- MODAL: nuevo hotel -->
+<div class="overlay" id="ovNew" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+  <div class="sheet">
+    <h3 id="newTitle"><svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20M12 8v6M9 11h6"/></svg>Crear hotel
+      <button class="x" type="button" data-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h3>
+    <p class="sub">El hotel entra como <b>pendiente de autorización</b>. Para activarlo primero se registra su incorporación única de $9,000 MXN.</p>
+    <form id="formNew" class="form-grid" novalidate>
+      <div class="err" id="newErr"></div>
+      <div class="field"><label for="fName">Nombre del hotel *</label>
+        <input id="fName" type="text" placeholder="Ej. Hotel Jardín Central" autocomplete="off"></div>
+      <div class="field"><label for="fCity">Ciudad *</label>
+        <input id="fCity" type="text" placeholder="Ej. Guadalajara, Jalisco" autocomplete="off"></div>
+      <div class="field"><label for="fContact">Contacto (nombre) *</label>
+        <input id="fContact" type="text" placeholder="Ej. Mariana Torres — Gerencia" autocomplete="off"></div>
+      <div class="field"><label for="fEmail">Correo del contacto</label>
+        <input id="fEmail" type="email" placeholder="contacto@hotel.mx" autocomplete="off"></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" type="button" data-close>Cancelar</button>
+        <button class="btn primary" type="submit"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Crear hotel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: pago incorporación -->
+<div class="overlay" id="ovPay" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="sheet">
+    <h3 id="payTitle"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Registrar incorporación
+      <button class="x" type="button" data-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h3>
+    <p class="sub" id="paySub"></p>
+    <div class="paybox">
+      <div class="bd-row"><span>Concepto</span><b>Incorporación a la plataforma (pago único)</b></div>
+      <div class="bd-row"><span>Hotel</span><b id="payHotel">—</b></div>
+      <div class="bd-row total"><span>Monto</span><b class="num">$9,000.00 MXN</b></div>
+    </div>
+    <form id="formPay" class="form-grid">
+      <div class="field"><label for="payMethod">Método de pago</label>
+        <select id="payMethod">
+          <option>Transferencia</option><option>Tarjeta</option><option>Efectivo</option>
+        </select></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" type="button" data-close>Cancelar</button>
+        <button class="btn primary" type="submit"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Registrar pago de $9,000</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: suspender / activar -->
+<div class="overlay" id="ovState" role="dialog" aria-modal="true" aria-labelledby="stateTitle">
+  <div class="sheet">
+    <h3 id="stateTitle">Cambiar estado
+      <button class="x" type="button" data-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h3>
+    <p class="sub" id="stateSub"></p>
+    <form id="formState" class="form-grid">
+      <div class="field" id="reasonWrap"><label for="stateReason">Motivo (queda registrado)</label>
+        <select id="stateReason">
+          <option>Solicitud del hotel</option>
+          <option>Falta de pago</option>
+          <option>Incumplimiento de políticas de operación</option>
+          <option>Mantenimiento / pausa temporal</option>
+          <option>Otro</option>
+        </select></div>
+      <div class="sheet-actions">
+        <button class="btn ghost" type="button" data-close>Cancelar</button>
+        <button class="btn primary" type="submit" id="stateConfirm">Confirmar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: detalle -->
+<div class="overlay" id="ovDetail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="sheet wide">
+    <h3 id="detailTitle">Detalle del hotel
+      <button class="x" type="button" data-close aria-label="Cerrar"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h3>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var INC = 9000;
+var hotels = [
+  {id:1,name:"Camino Real Polanco",city:"Ciudad de México",contact:"Coordinación de transporte",email:"transporte@caminorealpolanco.mx",
+   status:"activo",pilot:true,example:false,isNew:false,services:1284,gross:842600,drivers:86,coordinators:4,rates:17,
+   inc:"pagada",incDate:"18 nov 2026",folio:"INC-2026-001",mix:[38,34,28],joined:"18 nov 2026"},
+  {id:2,name:"Hotel Mirador del Valle",city:"Guadalajara, Jalisco",contact:"Mariana Torres — Gerencia",email:"gerencia@miradordelvalle.mx",
+   status:"activo",pilot:false,example:true,isNew:false,services:642,gross:386400,drivers:41,coordinators:2,rates:12,
+   inc:"pagada",incDate:"2 dic 2026",folio:"INC-2026-002",mix:[45,35,20],joined:"2 dic 2026"},
+  {id:3,name:"Hotel Brisa Marina",city:"Cancún, Quintana Roo",contact:"Rodrigo Paz — Operaciones",email:"operaciones@brisamarina.mx",
+   status:"suspendido",pilot:false,example:true,isNew:false,services:218,gross:131900,drivers:27,coordinators:2,rates:10,
+   inc:"pagada",incDate:"25 nov 2026",folio:"INC-2026-003",mix:[30,44,26],joined:"25 nov 2026"},
+  {id:4,name:"Hotel Cumbre Azul",city:"Monterrey, Nuevo León",contact:"Lucía Herrera — Gerencia",email:"gerencia@cumbreazul.mx",
+   status:"pendiente",pilot:false,example:true,isNew:false,services:0,gross:0,drivers:0,coordinators:0,rates:0,
+   inc:"pendiente",incDate:null,folio:null,mix:[0,0,0],joined:"10 dic 2026"}
+];
+var activity = [
+  {icon:"plus",html:"<b>Hotel Cumbre Azul</b> se creó y espera autorización e incorporación.",time:"10 dic 2026 · 16:42"},
+  {icon:"pause",html:"<b>Hotel Brisa Marina</b> fue suspendido. Motivo: solicitud del hotel.",time:"8 dic 2026 · 09:10"},
+  {icon:"check",html:"<b>Hotel Mirador del Valle</b> quedó activo en la red.",time:"2 dic 2026 · 11:24"},
+  {icon:"wallet",html:"Incorporación de <b>Hotel Mirador del Valle</b> registrada: $9,000.00 MXN (INC-2026-002).",time:"2 dic 2026 · 10:58"}
+];
+var filter = "todos", query = "", nextId = 5, folioSeq = 4, payTarget = null, stateTarget = null, stateAction = null;
+
+var $ = function(id){return document.getElementById(id)};
+function money(n){return "$" + n.toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money0(n){return "$" + Math.round(n).toLocaleString("es-MX")}
+function num(n){return n.toLocaleString("es-MX")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function paySplit(gross,mix){if(gross<=0)return[0,0,0];var a=Math.round(gross*mix[0]/100),b=Math.round(gross*mix[1]/100);return[a,b,gross-a-b]}
+function statusLabel(s){return s==="activo"?"Activo":s==="suspendido"?"Suspendido":"Pendiente de autorización"}
+function initials(name){var w=name.replace(/^Hotel\s+/i,"").split(/\s+/).filter(function(x){return !/^(de|del|la|el|los|las)$/i.test(x)});return ((w[0]||"H")[0]+((w[1]||"")[0]||"")).toUpperCase()}
+var ICONS={
+  building:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M2 21h20"/></svg>',
+  check:'<svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  pause:'<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+  play:'<svg class="ic" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></svg>',
+  plus:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  wallet:'<svg class="ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  users:'<svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.7.7 2.7 2.2 3 4.2"/></svg>',
+  car:'<svg class="ic" viewBox="0 0 24 24"><path d="M5 16 6.6 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.5L19 16"/><path d="M3 16h18v4h-2.5M3 20h2.5"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg>',
+  file:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  eye:'<svg class="ic" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+  clock:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
+function nowLabel(){
+  var d=new Date();
+  var months=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  var hh=String(d.getHours()).padStart(2,"0"), mm=String(d.getMinutes()).padStart(2,"0");
+  return d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear()+" · "+hh+":"+mm;
+}
+function logAct(icon,html){activity.unshift({icon:icon,html:html,time:nowLabel()});renderActivity()}
+var toastTimer=null;
+function toast(msg){
+  var t=$("toast");t.innerHTML=ICONS.check+"<span>"+esc(msg)+"</span>";t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3400);
+}
+function activeHotels(){return hotels.filter(function(h){return h.status==="activo"})}
+function totals(){
+  var a=activeHotels(),t={hotels:a.length,services:0,gross:0,pay:[0,0,0]};
+  a.forEach(function(h){var p=paySplit(h.gross,h.mix);t.services+=h.services;t.gross+=h.gross;
+    t.pay[0]+=p[0];t.pay[1]+=p[1];t.pay[2]+=p[2]});
+  t.incPaid=hotels.filter(function(h){return h.inc==="pagada"}).length;
+  t.incTotal=t.incPaid*INC;
+  return t;
+}
+
+/* ---------- render: KPIs ---------- */
+function renderKpis(flash){
+  var t=totals();
+  var cards=[
+    {lab:"Hoteles activos",icon:"building",val:num(t.hotels),sub:"de <b>"+num(hotels.length)+"</b> en la red"},
+    {lab:"Servicios del mes",icon:"car",val:num(t.services),sub:"solo hoteles activos"},
+    {lab:"Monto bruto",icon:"wallet",val:money0(t.gross),sub:"MXN · diciembre 2026"},
+    {lab:"Efectivo",icon:"wallet",val:money0(t.pay[0]),sub:"pagado por el pasajero"},
+    {lab:"Tarjeta",icon:"wallet",val:money0(t.pay[1]),sub:"pagado por el pasajero"},
+    {lab:"Cargo al hotel / habitación",icon:"building",val:money0(t.pay[2]),sub:"cargado a la cuenta del huésped"},
+    {lab:"Incorporaciones",icon:"wallet",val:money0(t.incTotal),sub:"<b>"+num(t.incPaid)+"</b> pagos únicos de $9,000"}
+  ];
+  $("kpis").innerHTML=cards.map(function(c){
+    return '<div class="kpi'+(flash?" flash":"")+'"><div class="lab">'+ICONS[c.icon]+esc(c.lab)+'</div>'+
+      '<div class="val num">'+c.val+'</div><div class="sub">'+c.sub+'</div></div>';
+  }).join("");
+}
+
+/* ---------- render: hotels ---------- */
+function hotelCard(h,idx){
+  var pay=paySplit(h.gross,h.mix);
+  var avCls=["","alt","alt2","alt3"][idx%4];
+  var tags="";
+  if(h.pilot)tags+='<span class="tag pilot">HOTEL PILOTO</span>';
+  if(h.example)tags+='<span class="tag example">Hotel de ejemplo — datos de ejemplo</span>';
+  if(h.isNew)tags+='<span class="tag new">RECIÉN CREADO</span>';
+  var incHtml=h.inc==="pagada"
+    ? '<span class="ok">'+ICONS.check+'Incorporación pagada · '+money(INC)+'</span><span class="folio">'+esc(h.folio||"")+(h.incDate?" · "+esc(h.incDate):"")+'</span>'
+    : '<span class="pend">'+ICONS.clock+'Incorporación pendiente · '+money(INC)+'</span>';
+  var actions='<button class="btn sm" type="button" data-act="detail" data-id="'+h.id+'">'+ICONS.eye+'Ver detalle</button>';
+  if(h.inc!=="pagada")actions+='<button class="btn sm primary" type="button" data-act="pay" data-id="'+h.id+'">'+ICONS.wallet+'Registrar pago $9,000</button>';
+  if(h.status==="activo")actions+='<button class="btn sm danger" type="button" data-act="suspend" data-id="'+h.id+'">'+ICONS.pause+'Suspender</button>';
+  else if(h.status==="suspendido")actions+='<button class="btn sm primary" type="button" data-act="activate" data-id="'+h.id+'">'+ICONS.play+'Reactivar</button>';
+  else actions+='<button class="btn sm primary" type="button" data-act="activate" data-id="'+h.id+'">'+ICONS.check+'Autorizar y activar</button>';
+  return '<article class="hotel '+h.status+'">'+
+    '<div class="hotel-top"><div class="avatar '+avCls+'" aria-hidden="true">'+esc(initials(h.name))+'</div>'+
+    '<div style="min-width:0"><h3>'+esc(h.name)+'</h3>'+
+    '<div class="meta">'+esc(h.city)+' · '+esc(h.contact)+(h.email?'<br>'+esc(h.email):"")+'</div>'+
+    (tags?'<div class="tags">'+tags+'</div>':"")+'</div>'+
+    '<span class="status '+h.status+'"><i></i>'+statusLabel(h.status)+'</span></div>'+
+    '<div class="stats">'+
+      '<div class="stat"><div class="l">Servicios (mes)</div><div class="v num">'+num(h.services)+'</div></div>'+
+      '<div class="stat"><div class="l">Monto bruto</div><div class="v num">'+money0(h.gross)+' <small>MXN</small></div></div>'+
+      '<div class="stat"><div class="l">Choferes</div><div class="v num">'+num(h.drivers)+'</div></div>'+
+      '<div class="stat"><div class="l">Coordinadores</div><div class="v num">'+num(h.coordinators)+'</div></div>'+
+    '</div>'+
+    '<div class="breakdown">'+
+      '<div class="bd-row"><span>Efectivo</span><b class="num">'+money(pay[0])+'</b></div>'+
+      '<div class="bd-row"><span>Tarjeta</span><b class="num">'+money(pay[1])+'</b></div>'+
+      '<div class="bd-row"><span>Cargo al hotel / habitación</span><b class="num">'+money(pay[2])+'</b></div>'+
+      '<div class="bd-row total"><span>Monto bruto del mes</span><b class="num">'+money(h.gross)+'</b></div>'+
+    '</div>'+
+    '<div class="inc-row">'+incHtml+'</div>'+
+    '<div class="hotel-actions">'+actions+'</div>'+
+  '</article>';
+}
+function renderHotels(){
+  var list=hotels.filter(function(h){
+    if(filter!=="todos"&&h.status!==filter)return false;
+    if(query){
+      var hay=(h.name+" "+h.city+" "+h.contact).toLowerCase();
+      if(hay.indexOf(query)===-1)return false;
+    }
+    return true;
+  });
+  $("hotelGrid").innerHTML=list.length
+    ? list.map(hotelCard).join("")
+    : '<div class="empty">Ningún hotel coincide con ese filtro o búsqueda.<br><button class="btn sm" type="button" id="btnClearFilter" style="margin-top:14px">Ver todos los hoteles</button></div>';
+  var bc=$("btnClearFilter");
+  if(bc)bc.addEventListener("click",function(){
+    filter="todos";query="";$("search").value="";
+    document.querySelectorAll("#filters .chip").forEach(function(ch){ch.classList.toggle("on",ch.dataset.f==="todos")});
+    renderHotels();
+  });
+}
+
+/* ---------- render: servicios, pagos + chart ---------- */
+function renderServices(){
+  var t=totals();
+  var rows=hotels.map(function(h){
+    var pay=paySplit(h.gross,h.mix);
+    return '<tr class="'+(h.status==="activo"?"":"dim")+'">'+
+      '<td data-l="Hotel"><span class="hname">'+esc(h.name)+'</span><span class="hsub">'+esc(h.city)+'</span></td>'+
+      '<td data-l="Estado"><span class="pill '+h.status+'">'+statusLabel(h.status)+'</span></td>'+
+      '<td class="r num" data-l="Servicios">'+num(h.services)+'</td>'+
+      '<td class="r num" data-l="Bruto">'+money(h.gross)+'</td>'+
+      '<td class="r num" data-l="Efectivo">'+money(pay[0])+'</td>'+
+      '<td class="r num" data-l="Tarjeta">'+money(pay[1])+'</td>'+
+      '<td class="r num" data-l="Cargo al hotel / habitación">'+money(pay[2])+'</td></tr>';
+  }).join("");
+  $("servTable").innerHTML=
+    '<thead><tr><th>Hotel</th><th>Estado</th><th class="r">Servicios</th><th class="r">Bruto</th>'+
+    '<th class="r">Efectivo</th><th class="r">Tarjeta</th><th class="r">Cargo al hotel / habitación</th></tr></thead><tbody>'+rows+
+    '<tr class="tot"><td data-l="Total"><span class="hname">Total red (activos)</span><span class="hsub">'+num(t.hotels)+' hoteles activos</span></td>'+
+    '<td data-l="Estado"></td><td class="r num" data-l="Servicios">'+num(t.services)+'</td>'+
+    '<td class="r num" data-l="Bruto">'+money(t.gross)+'</td><td class="r num" data-l="Efectivo">'+money(t.pay[0])+'</td>'+
+    '<td class="r num" data-l="Tarjeta">'+money(t.pay[1])+'</td>'+
+    '<td class="r num" data-l="Cargo al hotel / habitación">'+money(t.pay[2])+'</td></tr></tbody>';
+  var a=activeHotels().filter(function(h){return h.gross>0});
+  var max=a.reduce(function(m,h){return Math.max(m,h.gross)},0)||1;
+  $("chart").innerHTML=a.length?a.map(function(h){
+    var w=h.gross/max*100;
+    return '<div class="bar-row"><div class="bar-lab"><span style="color:var(--txt)">'+esc(h.name)+'</span><span class="num">'+money0(h.gross)+'</span></div>'+
+      '<div class="bar" style="width:'+w.toFixed(1)+'%" role="img" aria-label="'+esc(h.name)+': bruto '+money(h.gross)+'">'+
+      '<i class="seg-efectivo" style="width:'+h.mix[0]+'%"></i><i class="seg-tarjeta" style="width:'+h.mix[1]+'%"></i><i class="seg-cargo" style="width:'+h.mix[2]+'%"></i></div></div>';
+  }).join(""):'<p style="color:var(--mut);font-weight:600;margin:0">Sin hoteles activos con servicios este mes.</p>';
+}
+
+/* ---------- reportes ---------- */
+var PERIODS={"2026-12":{label:"Diciembre 2026",factor:1},"2026-11":{label:"Noviembre 2026",factor:0.91},"2026-10":{label:"Octubre 2026",factor:0.84}};
+function periodData(h,factor){
+  var services=Math.round(h.services*factor);
+  var gross=Math.round(h.gross*factor/100)*100;
+  return{services:services,gross:gross,pay:paySplit(gross,h.mix)};
+}
+function reportRows(){
+  var type=$("repType").value, per=PERIODS[$("repPeriod").value];
+  if(type==="servicios"){
+    var head=["Hotel","Ciudad","Estado","Servicios","Monto bruto (MXN)","Efectivo (MXN)","Tarjeta (MXN)","Cargo al hotel / habitación (MXN)"];
+    var rows=hotels.map(function(h){var d=periodData(h,per.factor);
+      return[h.name,h.city,statusLabel(h.status),d.services,d.gross.toFixed(2),d.pay[0].toFixed(2),d.pay[1].toFixed(2),d.pay[2].toFixed(2)]});
+    var t={services:0,gross:0,pay:[0,0,0]};
+    activeHotels().forEach(function(h){var d=periodData(h,per.factor);
+      t.services+=d.services;t.gross+=d.gross;t.pay[0]+=d.pay[0];t.pay[1]+=d.pay[1];t.pay[2]+=d.pay[2]});
+    rows.push(["TOTAL RED (ACTIVOS)","","",t.services,t.gross.toFixed(2),t.pay[0].toFixed(2),t.pay[1].toFixed(2),t.pay[2].toFixed(2)]);
+    return{head:head,rows:rows,file:"servicios-pagos-"+$("repPeriod").value+".csv",
+      note:"Periodo: "+per.label+". Servicios, monto bruto y formas de pago (efectivo, tarjeta y cargo al hotel / habitación). El total de red suma solo hoteles activos; los suspendidos y pendientes se listan para referencia."};
+  }
+  if(type==="incorporaciones"){
+    var head2=["Hotel","Ciudad","Estado","Incorporación (MXN)","Estatus de pago","Folio","Fecha de pago"];
+    var rows2=hotels.map(function(h){return[h.name,h.city,statusLabel(h.status),INC.toFixed(2),
+      h.inc==="pagada"?"Pagada":"Pendiente",h.folio||"—",h.incDate||"—"]});
+    var paid=hotels.filter(function(h){return h.inc==="pagada"}).length;
+    rows2.push(["TOTAL COBRADO","","",(paid*INC).toFixed(2),paid+" de "+hotels.length+" hoteles","",""]);
+    return{head:head2,rows:rows2,file:"incorporaciones-"+$("repPeriod").value+".csv",
+      note:"Incorporación única de $9,000.00 MXN por hotel. Cobrado a la fecha: "+money(paid*INC)+" ("+paid+" de "+hotels.length+" hoteles)."};
+  }
+  var head3=["Hotel","Ciudad","Contacto","Estado","Choferes","Coordinadores","Tarifas configuradas","Fecha de alta"];
+  var rows3=hotels.map(function(h){return[h.name,h.city,h.contact,statusLabel(h.status),h.drivers,h.coordinators,h.rates,h.joined]});
+  return{head:head3,rows:rows3,file:"hoteles-red-"+$("repPeriod").value+".csv",
+    note:"Cada hotel administra sus tarifas, políticas, coordinadores y choferes. La plataforma pone el sistema y los servidores."};
+}
+function renderReport(){
+  var r=reportRows();
+  var isMoney=function(i){return /MXN|Bruto|Efectivo|Tarjeta|Cargo|Incorporación/.test(r.head[i])};
+  var thead='<thead><tr>'+r.head.map(function(h,i){return '<th class="'+(i>2?"r":"")+'">'+esc(h)+'</th>'}).join("")+'</tr></thead>';
+  var body=r.rows.map(function(row,ri){
+    var isTot=String(row[0]).indexOf("TOTAL")===0;
+    return '<tr class="'+(isTot?"tot":"")+'">'+row.map(function(cell,i){
+      var v=cell;
+      if(isMoney(i)&&cell!==""&&!isNaN(parseFloat(cell)))v=money(parseFloat(cell));
+      else if(i>2&&typeof cell==="number")v=num(cell);
+      return '<td class="'+(i>2?"r num":"")+'" data-l="'+esc(r.head[i])+'">'+esc(v)+'</td>';
+    }).join("")+'</tr>';
+  }).join("");
+  $("repTable").innerHTML=thead+"<tbody>"+body+"</tbody>";
+  $("repNote").textContent=r.note;
+}
+function downloadCsv(){
+  var r=reportRows();
+  var lines=[r.head].concat(r.rows).map(function(row){
+    return row.map(function(cell){
+      var s=String(cell);
+      return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+    }).join(",");
+  });
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=r.file;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1500);
+  logAct("file","Reporte <b>"+esc(r.file)+"</b> descargado en CSV.");
+  toast("Reporte descargado: "+r.file);
+}
+
+/* ---------- actividad ---------- */
+function renderActivity(){
+  $("actList").innerHTML=activity.slice(0,10).map(function(a){
+    return '<div class="act-item"><div class="act-ic">'+(ICONS[a.icon]||ICONS.check)+'</div>'+
+      '<div><p>'+a.html+'</p><time>'+esc(a.time)+'</time></div></div>';
+  }).join("");
+}
+function renderAll(flash){renderKpis(flash);renderHotels();renderServices();renderReport();renderActivity()}
+
+/* ---------- modales ---------- */
+function openOv(id){$(id).classList.add("open");var f=$(id).querySelector("input,select,button.primary");if(f)setTimeout(function(){f.focus()},60)}
+function closeOv(el){el.classList.remove("open")}
+document.querySelectorAll(".overlay").forEach(function(ov){
+  ov.addEventListener("click",function(e){if(e.target===ov)closeOv(ov)});
+  ov.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){closeOv(ov)})});
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")document.querySelectorAll(".overlay.open").forEach(closeOv);
+});
+function openNew(){
+  $("formNew").reset();$("newErr").classList.remove("show");openOv("ovNew");
+}
+$("btnNew").addEventListener("click",openNew);
+$("btnNewTop").addEventListener("click",openNew);
+$("formNew").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("fName").value.trim(),city=$("fCity").value.trim(),
+      contact=$("fContact").value.trim(),email=$("fEmail").value.trim();
+  var err=$("newErr");
+  if(!name||!city||!contact){
+    err.textContent="Completa nombre del hotel, ciudad y contacto para crearlo.";
+    err.classList.add("show");return;
+  }
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    err.textContent="El correo del contacto no tiene un formato válido.";
+    err.classList.add("show");return;
+  }
+  if(hotels.some(function(h){return h.name.toLowerCase()===name.toLowerCase()})){
+    err.textContent="Ya existe un hotel con ese nombre en la red.";
+    err.classList.add("show");return;
+  }
+  var h={id:nextId++,name:name,city:city,contact:contact,email:email,status:"pendiente",
+    pilot:false,example:false,isNew:true,services:0,gross:0,drivers:0,coordinators:0,rates:0,
+    inc:"pendiente",incDate:null,folio:null,mix:[0,0,0],joined:nowLabel().split(" · ")[0]};
+  hotels.unshift(h);
+  closeOv($("ovNew"));
+  filter="todos";query="";$("search").value="";
+  document.querySelectorAll("#filters .chip").forEach(function(ch){ch.classList.toggle("on",ch.dataset.f==="todos")});
+  renderAll(true);
+  logAct("plus","<b>"+esc(name)+"</b> ("+esc(city)+") se creó y espera autorización e incorporación de $9,000.");
+  toast(name+" creado. Registra su incorporación de $9,000 para activarlo.");
+  document.getElementById("hoteles").scrollIntoView({behavior:"smooth"});
+});
+
+/* ---------- acciones por hotel ---------- */
+function byId(id){return hotels.find(function(h){return h.id===id})}
+$("hotelGrid").addEventListener("click",function(e){
+  var btn=e.target.closest("[data-act]");if(!btn)return;
+  var h=byId(parseInt(btn.dataset.id,10));if(!h)return;
+  var act=btn.dataset.act;
+  if(act==="detail")showDetail(h);
+  else if(act==="pay")openPay(h);
+  else if(act==="suspend")openState(h,"suspend");
+  else if(act==="activate"){
+    if(h.inc!=="pagada"){
+      openPay(h,"Para activar <b>"+esc(h.name)+"</b> primero se registra su incorporación única de $9,000 MXN.");
+    }else openState(h,"activate");
+  }
+});
+function openPay(h,msg){
+  payTarget=h;
+  $("paySub").innerHTML=msg||("Registra el pago único de incorporación de <b>"+esc(h.name)+"</b>. Después podrás autorizarlo y activarlo en la red.");
+  $("payHotel").textContent=h.name+" · "+h.city;
+  openOv("ovPay");
+}
+$("formPay").addEventListener("submit",function(e){
+  e.preventDefault();if(!payTarget)return;
+  var h=payTarget,method=$("payMethod").value;
+  h.inc="pagada";
+  h.folio="INC-2026-"+String(folioSeq++).padStart(3,"0");
+  h.incDate=nowLabel().split(" · ")[0];
+  closeOv($("ovPay"));renderAll(true);
+  logAct("wallet","Incorporación de <b>"+esc(h.name)+"</b> registrada: $9,000.00 MXN por "+esc(method.toLowerCase())+" ("+h.folio+").");
+  toast("Incorporación registrada para "+h.name+" ("+h.folio+"). Ya puedes activarlo.");
+  payTarget=null;
+});
+function openState(h,action){
+  stateTarget=h;stateAction=action;
+  if(action==="suspend"){
+    $("stateTitle").firstChild.textContent="Suspender hotel ";
+    $("stateSub").innerHTML="<b>"+esc(h.name)+"</b> dejará de operar en la plataforma y saldrá de los totales de red hasta reactivarlo. Sus datos, servicios y montos del mes se conservan.";
+    $("reasonWrap").style.display="";
+    $("stateConfirm").textContent="Suspender hotel";
+    $("stateConfirm").className="btn danger";
+  }else{
+    $("stateTitle").firstChild.textContent=h.status==="suspendido"?"Reactivar hotel ":"Autorizar y activar hotel ";
+    $("stateSub").innerHTML="<b>"+esc(h.name)+"</b> quedará activo en la red y entrará a los totales del panel central.";
+    $("reasonWrap").style.display="none";
+    $("stateConfirm").textContent=h.status==="suspendido"?"Reactivar hotel":"Autorizar y activar";
+    $("stateConfirm").className="btn primary";
+  }
+  openOv("ovState");
+}
+$("formState").addEventListener("submit",function(e){
+  e.preventDefault();if(!stateTarget)return;
+  var h=stateTarget;
+  if(stateAction==="suspend"){
+    var reason=$("stateReason").value;
+    h.status="suspendido";closeOv($("ovState"));renderAll(true);
+    logAct("pause","<b>"+esc(h.name)+"</b> fue suspendido. Motivo: "+esc(reason.toLowerCase())+".");
+    toast(h.name+" suspendido. Los totales de red se recalcularon.");
+  }else{
+    h.status="activo";h.isNew=false;closeOv($("ovState"));renderAll(true);
+    logAct("play","<b>"+esc(h.name)+"</b> quedó activo en la red.");
+    toast(h.name+" activo en la red. Los totales se recalcularon.");
+  }
+  stateTarget=null;stateAction=null;
+});
+
+/* ---------- detalle ---------- */
+function showDetail(h){
+  var mixNames=["Efectivo","Tarjeta","Cargo al hotel / habitación"];
+  var mixColors=["#22d3ee","#2f7fd0","#a78bfa"];
+  var mixAmounts=paySplit(h.gross,h.mix);
+  var mixHtml=h.gross>0
+    ? '<div class="mixbar">'+h.mix.map(function(p,i){return '<i style="width:'+p+'%;background:'+mixColors[i]+'"></i>'}).join("")+'</div>'+
+      mixNames.map(function(n,i){
+        return '<div class="bd-row"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+mixColors[i]+';margin-right:7px"></i>'+n+'</span><b class="num">'+money(mixAmounts[i])+'</b></div>';
+      }).join("")
+    : '<p style="color:var(--mut);font-weight:600;margin:8px 0 0">Sin servicios registrados todavía este mes.</p>';
+  var tags=(h.pilot?'<span class="tag pilot">HOTEL PILOTO</span> ':"")+
+           (h.example?'<span class="tag example">Hotel de ejemplo — datos de ejemplo</span>':"");
+  $("detailTitle").firstChild.textContent=h.name+" ";
+  $("detailBody").innerHTML=
+    '<p class="sub" style="margin-bottom:10px">'+esc(h.city)+' · '+esc(h.contact)+(h.email?' · '+esc(h.email):"")+
+    '<br>Estado: <b style="color:var(--txt)">'+statusLabel(h.status)+'</b> · Alta: '+esc(h.joined)+'</p>'+
+    (tags?'<div class="tags" style="margin-bottom:6px">'+tags+'</div>':"")+
+    '<div class="detail-grid">'+
+      '<div class="detail-cell"><div class="l">Servicios del mes</div><div class="v num">'+num(h.services)+'</div></div>'+
+      '<div class="detail-cell"><div class="l">Monto bruto</div><div class="v num">'+money(h.gross)+'</div></div>'+
+      '<div class="detail-cell"><div class="l">Choferes registrados</div><div class="v num">'+num(h.drivers)+'</div></div>'+
+      '<div class="detail-cell"><div class="l">Coordinadores</div><div class="v num">'+num(h.coordinators)+'</div></div>'+
+      '<div class="detail-cell"><div class="l">Tarifas configuradas por el hotel</div><div class="v num">'+num(h.rates)+'</div></div>'+
+      '<div class="detail-cell"><div class="l">Incorporación $9,000</div><div class="v" style="font-size:15px">'+
+        (h.inc==="pagada"?'Pagada · '+esc(h.folio||""):'Pendiente de pago')+'</div></div>'+
+    '</div>'+
+    '<h4 style="margin:16px 0 8px;font-size:14.5px;font-weight:800">Resumen del mes</h4>'+
+    '<div class="breakdown" style="margin-top:0">'+
+      '<div class="bd-row"><span>Servicios</span><b class="num">'+num(h.services)+'</b></div>'+
+      '<div class="bd-row total"><span>Monto bruto</span><b class="num">'+money(h.gross)+'</b></div>'+
+    '</div>'+
+    '<h4 style="margin:18px 0 4px;font-size:14.5px;font-weight:800">Cómo pagó el pasajero</h4>'+mixHtml+
+    '<div class="sheet-actions">'+
+      (h.inc!=="pagada"?'<button class="btn primary" type="button" id="dPay">'+ICONS.wallet+'Registrar pago $9,000</button>':"")+
+      (h.status==="activo"
+        ? '<button class="btn danger" type="button" id="dSuspend">'+ICONS.pause+'Suspender hotel</button>'
+        : '<button class="btn primary" type="button" id="dActivate">'+ICONS.play+(h.status==="suspendido"?"Reactivar hotel":"Autorizar y activar")+'</button>')+
+      '<button class="btn ghost" type="button" id="dClose">Cerrar</button>'+
+    '</div>';
+  openOv("ovDetail");
+  $("dClose").addEventListener("click",function(){closeOv($("ovDetail"))});
+  var dp=$("dPay");if(dp)dp.addEventListener("click",function(){closeOv($("ovDetail"));openPay(h)});
+  var ds=$("dSuspend");if(ds)ds.addEventListener("click",function(){closeOv($("ovDetail"));openState(h,"suspend")});
+  var da=$("dActivate");if(da)da.addEventListener("click",function(){
+    closeOv($("ovDetail"));
+    if(h.inc!=="pagada")openPay(h,"Para activar <b>"+esc(h.name)+"</b> primero se registra su incorporación única de $9,000 MXN.");
+    else openState(h,"activate");
+  });
+}
+
+/* ---------- filtros / búsqueda / reportes ---------- */
+$("filters").addEventListener("click",function(e){
+  var chip=e.target.closest(".chip");if(!chip)return;
+  filter=chip.dataset.f;
+  document.querySelectorAll("#filters .chip").forEach(function(ch){ch.classList.toggle("on",ch===chip)});
+  renderHotels();
+});
+$("search").addEventListener("input",function(e){query=e.target.value.trim().toLowerCase();renderHotels()});
+$("repType").addEventListener("change",renderReport);
+$("repPeriod").addEventListener("change",renderReport);
+$("btnCsvRep").addEventListener("click",downloadCsv);
+$("btnCsvServ").addEventListener("click",function(){
+  $("repType").value="servicios";$("repPeriod").value="2026-12";renderReport();downloadCsv();
+});
+
+renderAll(false);
+</script>
+</body>
+</html>
